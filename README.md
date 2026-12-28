@@ -6,7 +6,7 @@ How far can you trust what an AI agent just told you it did? This repository giv
 2. **A gate:** git refuses the agent's push until that has happened.
 3. **Numbers:** what was caught, what still got through, and which model wrote it.
 
-It works with any language, and with Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI or any agent that can read a file and run a command. The process was used for real on one Kotlin Multiplatform app; the general version and the metrics here are new (see [What's tested](#whats-tested)).
+It works with any language, and with Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI or any agent that can read a file and run a command. An earlier version ran on a real Kotlin Multiplatform app: [the results, with numbers](docs/results.md). The general version here is new (see [What's tested](#whats-tested)).
 
 The partner repository [mobile-agent-skills](https://github.com/emirkuljanin/mobile-agent-skills) has playbooks for native Android and iOS. Each one works without the other.
 
@@ -60,6 +60,7 @@ The most important one is **how many passes let something serious through**, tog
 | | |
 |---|---|
 | [docs/concept.md](docs/concept.md) | The ideas behind it, and what it can't do |
+| [docs/results.md](docs/results.md) | What it found, missed and cost in one real project |
 | [docs/setup.md](docs/setup.md) | Setting it up, settings, several people or clones, removing it |
 | [docs/metrics.md](docs/metrics.md) | Each number, its traps, and levels of freedom |
 | [docs/adapters.md](docs/adapters.md) | What's connected per AI tool, and what's unconfirmed |
@@ -69,9 +70,9 @@ The most important one is **how many passes let something serious through**, tog
 
 ## What's tested
 - The gate has a table of about 120 cases (`bash tests/gate-test.sh`), and the recording, numbers and installer have their own tests.
-- An earlier version of the gate, the reviewers and the workflow guarded a real app for over 50 pushes, **with Claude Code only**.
+- An earlier version of the gate, the reviewers and the workflow guarded a real app for 53 pushes, **with Claude Code only**. It reported about 45 serious problems before a push, and at least 7 got through, 5 of them because the agent had no real device to test on ([results](docs/results.md)).
 - **Not tested:** the hooks inside Codex, Cursor, Copilot and Gemini CLI. Their formats come from documentation and reports, and the tests only send what those describe. If a hook doesn't work in one, the git hook still stops the push.
-- The metrics have never seen a real project's data over time.
+- The `summary` command has only run on made-up data so far. The numbers in the results were counted from that project's own records.
 
 ## Licence
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
