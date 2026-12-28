@@ -22,7 +22,7 @@ In `scripts/confidence/config`:
 | Name | Decide |
 |---|---|
 | `checks_code`, `checks_docs` | The names of the checks that must pass. Write the command for each into `AGENTS.md` |
-| `minor_mode` | `ask` (you decide on small findings) or `issues` |
+| `minor_mode` | What happens with small findings: `fix` (without asking), `ask` (you decide) or `issues` |
 | `undetected_push` | What happens when no AI tool is recognised. See below |
 | `agent_env` | The variables that tell the gate an AI tool is running |
 | `blocked_files` | Files that never belong in git |

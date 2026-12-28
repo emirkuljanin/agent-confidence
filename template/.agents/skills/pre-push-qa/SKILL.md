@@ -45,6 +45,8 @@ Don't tell them what you think of the change, or where you're unsure. That steer
 Still not clean after `max_rounds`? Stop, and tell the owner what's left and why.
 
 ## 6. Minor findings and suggestions
+`minor_mode` in `scripts/confidence/config` decides:
+- `fix`: fix them together with step 5, in the same commits, so that one more review covers everything. With only small findings, do step 5's commit, checks and review for them too. Drop a false one with the reason. Put off work of its own, and note where it's written down. Leave out a real choice or a hard stop, and ask about it after the push.
 - `ask`: show one table (id, severity, where, finding, your recommendation), and ask once for all of them. Fixes go through step 5.
 - `issues`: open an issue for each one, and put its link in the run file.
 

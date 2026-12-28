@@ -8,6 +8,7 @@ A QA process, a push gate and metrics for projects where AI agents write code. `
 - `confidence.mjs` never puts code, paths or commands into the log.
 - `lib/copy.mjs` is the same file as in mobile-agent-skills. Change both.
 - Say honestly what's tested and what's only from documentation (README, `docs/adapters.md`).
-- Changed the report? Run `node examples/make-sample.mjs`, look at the page in light and dark, and replace `examples/sample-report.jpg`.
+- Changed the report? Run `node examples/make-report.mjs`, look at the page in light and dark, and replace `examples/report.jpg`.
 - Checks: `node --test tests/*.test.mjs` and `bash tests/gate-test.sh`
-- No secrets, no personal data, no real project's log or reports.
+- This is the one source for several projects. A general improvement is made here first, never only in a project's copy. What's true for one project stays in that project.
+- No secrets, no personal data, no real project's reports. `examples/log.jsonl` is one real log, published with its owner's OK: no names, commit ids, code or finding texts in it. **Never fill its gaps with invented data.**

@@ -140,7 +140,9 @@ export function problems(run, { head, dirty, kind, cfg }) {
     if (!SEVERITIES.includes(f.severity)) out.push(`finding ${f.id}: unknown severity "${f.severity}"`);
     if (!STATUSES.includes(f.status)) out.push(`finding ${f.id} is still open`);
     else if (serious && !["fixed", "dropped"].includes(f.status)) out.push(`finding ${f.id} is ${f.severity}: fix it, or drop it if it's false`);
-    if (["dropped", "issue"].includes(f.status) && !text(f.note)) out.push(`finding ${f.id}: note must give the ${f.status === "issue" ? "link" : "reason"}`);
+    // In fix mode nobody was asked, so the note has to say why it isn't fixed.
+    const explain = ["dropped", "issue", ...(cfg.minor_mode === "fix" ? ["deferred"] : [])];
+    if (explain.includes(f.status) && !text(f.note)) out.push(`finding ${f.id}: note must give the ${f.status === "issue" ? "link" : "reason"}`);
   }
   if (cfg.minor_mode === "ask" && findings.some((f) => ["deferred", "issue"].includes(f.status)) && !text(run.owner_decision)) {
     out.push("something is put off, but owner_decision is empty");
@@ -362,9 +364,9 @@ export function headline(m) {
   return [
     ["Passes that let something serious through", a.settled ? `${a.leaked} of ${a.settled}` : "–", a.settled ? `${pct(a.leaked, a.settled)}, ${upTo(a.leakRange)}. ${a.runs - a.settled} more are younger than ${m.settleDays} days` : `all ${a.runs} passes are younger than ${m.settleDays} days: too early to say`],
     ["Serious problems caught before the push", ratio(a.caught, a.caught + a.missed), "of all the serious ones we know about"],
-    ["Claims with evidence", ratio(a.verified, a.claims), "the rest was honestly marked as not verified"],
+    ["Claims with evidence", ratio(a.verified, a.claims), a.claims ? "the rest was honestly marked as not verified" : "no claims were recorded"],
     ["Clean at the first review", ratio(a.clean, a.runs), "no critical or major finding"],
-    ["Checks green at the first try", ratio(a.checksFirst, a.checks), "before anything was fixed"],
+    ["Checks green at the first try", ratio(a.checksFirst, a.checks), a.checks ? "before anything was fixed" : "no first results were recorded"],
     ["CI green at the first try", ratio(m.ci.ok, m.ci.runs), "after the push"],
     ["Pushed without a pass", String(m.overrides), `and ${m.blocks} times the gate said no`],
     ["A typical run", a.runs ? `${a.rounds} ${a.rounds === 1 ? "round" : "rounds"}, ${a.minutes} min` : "–", `median, for ${a.lines ?? 0} changed lines, waiting included`],

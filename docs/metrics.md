@@ -30,7 +30,9 @@ node scripts/confidence/confidence.mjs miss --severity major --kind bug --found-
 ```bash
 gh run list --limit 200 --json databaseId,headSha,workflowName,conclusion,attempt,createdAt | node scripts/confidence/confidence.mjs ci
 ```
-Import now and then. GitHub's list only has the last attempt of a run. If somebody started it again before you imported it, it isn't counted at all.
+Import now and then. GitHub's list only has the last attempt of a run. If somebody started it again before you imported it, it counts in no number.
+
+A run that never got a machine can end as "failure" without a single step. It counts as red here, although it says nothing about the code.
 
 ## Levels of freedom
 A way to turn numbers into permission. Only a person moves an agent up. The limits are a suggestion, not science.
@@ -40,9 +42,9 @@ A way to turn numbers into permission. Only a person moves an agent up. The limi
 | 0 | propose changes | – |
 | 1 | commit on a branch | the process is set up, and `doctor` is clean |
 | 2 | push branches and open pull requests | 10 passes without a critical miss |
-| 3 | push to `main` after QA, and ask about small findings | 30 settled passes, "could be up to" under 20 %, no critical miss among them |
-| 4 | the same, with small findings as issues | 60 settled passes, "could be up to" under 10 %, and your answers have become predictable |
+| 3 | push to `main` after QA | 30 settled passes, "could be up to" under 20 %, no critical miss among them |
 
+- **Small findings aren't a level.** Fixing one is a change like any other: it gets the same checks and reviews. `minor_mode` decides about them.
 - **Down is quick:** a critical miss means one level down, until a check exists that would have caught it.
 - A new model, or a big new area (payments, Bluetooth, a rewrite), starts at level 2 again.
 - **Never automatic, at any level:** deleting user data, money, releases, messages to people, weakening a check.

@@ -3,8 +3,11 @@
 # The branch that a change is compared with.
 base=origin/main
 
-# What happens with minor findings and suggestions: ask (the owner decides before the push) or issues (they become issues).
-minor_mode=ask
+# What happens with minor findings and suggestions:
+#   fix    = the agent fixes them without asking, and lists them
+#   ask    = the owner decides before the push
+#   issues = they become issues
+minor_mode=fix
 
 # Rounds of review and fixes before the agent has to stop and report.
 max_rounds=3

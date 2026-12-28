@@ -7,6 +7,7 @@ import { join } from "node:path";
 import test, { after, before } from "node:test";
 import { fileURLToPath } from "node:url";
 import { html, kindOf, markdown, measure, parseConfig, parseLog, problems, weekOf, wilson } from "../template/scripts/confidence/confidence.mjs";
+import { page } from "../examples/make-report.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const cfg = parseConfig(readFileSync(join(repo, "template/scripts/confidence/config"), "utf8"));
@@ -42,7 +43,8 @@ test("a run that breaks a rule is no pass", () => {
     [{ findings: [finding({ status: "" })] }, {}, /still open/],
     [{ findings: [finding({ status: "deferred", severity: "critical" })], owner_decision: "ok" }, {}, /is critical: fix it/],
     [{ findings: [finding({ status: "dropped" })] }, {}, /must give the reason/],
-    [{ findings: [finding({ severity: "minor", status: "deferred" })] }, {}, /owner_decision is empty/],
+    [{ findings: [finding({ severity: "minor", status: "deferred" })] }, { cfg: { ...cfg, minor_mode: "ask" } }, /owner_decision is empty/],
+    [{ findings: [finding({ severity: "minor", status: "deferred" })] }, {}, /must give the reason/],
     [{ findings: [finding({ severity: "blocker" })] }, {}, /unknown severity/],
     [{ findings: [finding(), finding()] }, {}, /same id/],
     [{ claims: [] }, {}, /claims is empty/],
@@ -58,9 +60,15 @@ test("a later round replaces the first verdict", () => {
   assert.equal(why({ reviews: [{ ...qa, verdict: "fail", head: "c".repeat(40) }, { ...qa, round: 2 }, code], findings: [finding()] }), "");
 });
 
+test("in fix mode nobody has to be asked", () => {
+  assert.equal(cfg.minor_mode, "fix");
+  assert.equal(why({ findings: [finding({ severity: "minor" }), finding({ id: "QA-2", severity: "suggestion", status: "deferred", note: "A feature of its own: issue 7" })] }), "");
+  assert.match(why({ findings: [finding({ status: "deferred", note: "later" })] }), /is major: fix it/);
+});
+
 test("in issues mode nobody has to be asked", () => {
   const change = { findings: [finding({ severity: "minor", status: "issue", note: "https://example.com/1" })] };
-  assert.match(why(change), /owner_decision/);
+  assert.match(why(change, { cfg: { ...cfg, minor_mode: "ask" } }), /owner_decision/);
   assert.equal(why(change, { cfg: { ...cfg, minor_mode: "issues" } }), "");
 });
 
@@ -135,10 +143,19 @@ test("an empty log, a broken line and odd texts are fine", () => {
 });
 
 test("the example report is up to date", () => {
-  const { events } = parseLog(readFileSync(join(repo, "examples/sample-log.jsonl"), "utf8"));
-  const at = new Date("2026-06-15T00:00:00Z");
-  const fresh = html(measure(events, { now: at.getTime() }), { title: "Agent confidence (made-up example)", at });
-  assert.equal(readFileSync(join(repo, "examples/sample-report.html"), "utf8").replaceAll("\r\n", "\n"), fresh, "run: node examples/make-sample.mjs");
+  const { events, broken } = parseLog(readFileSync(join(repo, "examples/log.jsonl"), "utf8"));
+  assert.equal(broken, 0);
+  assert.equal(readFileSync(join(repo, "examples/report.html"), "utf8").replaceAll("\r\n", "\n"), page(events), "run: node examples/make-report.mjs");
+});
+
+test("the example log holds nothing but numbers, models and dates", () => {
+  const { events } = parseLog(readFileSync(join(repo, "examples/log.jsonl"), "utf8"));
+  const known = { run: "v type at sha base kind lines minutes author checks reviews findings claims project", ci: "v type at id attempt sha workflow ok project", block: "v type at reason sha agent project", miss: "v type at severity kind title found_by sha pass project" };
+  for (const e of events) {
+    for (const field of Object.keys(e)) assert.ok(known[e.type]?.split(" ").includes(field), `${e.type}.${field}`);
+    assert.equal(e.project, "kmp-app");
+    for (const id of [e.sha, e.base, e.pass]) if (id) assert.match(id, /^0{30}[0-9a-f]{10}$/, "commit ids are replaced by numbers");
+  }
 });
 
 // ---------- the whole way, in a throwaway project

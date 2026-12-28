@@ -6,12 +6,12 @@ An earlier version of this process ran on a Kotlin Multiplatform app (Android an
 
 | | |
 |---|---|
-| Pushes with a recorded pass | 53 |
+| Pushes with a recorded pass | 54 |
 | Different critical or major problems the reviewers reported before a push | about 45, 6 of them critical |
 | Of those, reported by both reviewers | about 12. The other 33 came from only one of the two |
 | Smaller findings | about 550, including repeats |
-| CI after a pass, Android | 52 of 52 green |
-| CI after a pass, iOS | 32 of 32 green where GitHub had a free Mac. 15 commits never got one |
+| CI after a pass, Android | 53 of 53 green |
+| CI after a pass, iOS | 32 of 32 green where GitHub had a free Mac. 16 commits never got one |
 | Serious problems known to have got through a pass | at least 7, 1 of them critical |
 
 "About", because the same problem often has two numbers, and somebody has to decide what counts as the same. Not every report was checked again for this count.
@@ -19,6 +19,8 @@ An earlier version of this process ran on a Kotlin Multiplatform app (Android an
 **What got through:** five of the seven came from the development setup. The app reads a Bluetooth device, and the agent mostly worked without one: an emulator without Bluetooth, a simulated device and made-up data. So nobody could see before the push that background work didn't run (once per platform), or that real measurements were read wrongly (three times). The owner found them on real phones. The other two were wrong advice in the app's own texts, which a later review found.
 
 If your agent can't reach the real device either, expect the same: let it write "not verified on a device" in every report, and try those things yourself.
+
+The same data as a page: [examples/report.html](../examples/report.html), with [what's in it](../examples/README.md#the-real-log-and-its-report).
 
 **What's missing:** the main number, passes that let something serious through, needs passes older than 14 days. There were none yet.
 
@@ -32,7 +34,7 @@ The rule in that project: **don't ask what a request means, look it up in the pr
 | Prompts the owner wrote in total | about 190 |
 | Questions about what a feature should do | none found. One question, asked twice, was about which of three designs to build |
 
-The agent still ended about 120 turns with a question. More than half of those were "should I fix these small findings, and push?". That's the setting `ask` for small findings, and the next prompts to save: at a higher [level of freedom](metrics.md#levels-of-freedom) they become issues instead.
+The agent still ended about 120 turns with a question. More than half of those were "should I fix these small findings, and push?". The answer was nearly always yes. So the project changed its rule on 28 December: the agent fixes small findings without asking and lists them, and still asks about real choices and hard stops. That's `minor_mode=fix` here. How many prompts it saves isn't measured yet.
 
 ## What did it cost?
 The process doesn't save tokens. It spends them on finding problems earlier.

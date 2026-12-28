@@ -5,8 +5,8 @@ Every push from an AI agent goes through the same steps first. The playbook is t
 1. The docs still match the change.
 2. The automated checks pass.
 3. Reviewers with **fresh context** look at the change.
-4. Critical and major findings get fixed, and the fix is reviewed again.
-5. The owner decides about the rest.
+4. Findings get fixed, and the fix is reviewed again.
+5. What isn't fixed is dropped with a reason, put off, or decided by the owner.
 6. The run is recorded. That unlocks the push, and feeds the metrics.
 
 ## Severity
@@ -29,10 +29,15 @@ Every finding has: an id (`QA-<n>`, `CA-<n>`), the severity, `path:line`, **evid
 
 ## Minor findings
 `minor_mode` in `scripts/confidence/config`:
+- **`fix`**: the agent fixes them together with the serious ones, without asking, and lists them in its reply. The exceptions:
+  - **False:** drop it, with the reason.
+  - **Work of its own,** or still open after the last round: put it off (`deferred`), and note where it's written down, such as an issue or a card.
+  - **A real choice for the owner** (what the product does, not how the code looks): leave it out, push, and ask about that one.
+  - **A hard stop:** never without the owner's yes. Leave it out, push, and ask. This setting approves nothing.
 - **`ask`**: the owner sees one table with a recommendation per item, and decides once: fix now, defer or drop.
 - **`issues`**: each item becomes an issue, and the push goes on.
 
-Begin with `ask`. Change to `issues` when the answers have become predictable.
+`fix` is the default: in the project behind this template, more than half of the agent's questions were about small findings, and the answer was nearly always "fix them". Choose `ask` while you're still getting to know an agent.
 
 ## What runs
 | | Only docs changed | Code changed |

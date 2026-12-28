@@ -2,7 +2,7 @@
 
 How far can you trust what an AI agent just told you it did? This repository gives a project three things to answer that:
 
-1. **A process:** checks, then independent reviewers, then fixes, then your decision on what's left.
+1. **A process:** checks, then independent reviewers, then fixes. You're asked only about real choices.
 2. **A gate:** git refuses the agent's push until that has happened.
 3. **Numbers:** what was caught, what still got through, and which model wrote it.
 
@@ -10,9 +10,9 @@ It works with any language, and with Claude Code, Codex, Cursor, GitHub Copilot,
 
 The partner repository [mobile-agent-skills](https://github.com/emirkuljanin/mobile-agent-skills) has playbooks for native Android and iOS. Each one works without the other.
 
-![The report for a made-up project](examples/sample-report.jpg)
+![The report of one real project](examples/report.jpg)
 
-*Made-up data. Open [examples/sample-report.html](examples/sample-report.html) for the live version.*
+*Real data: one week, one developer, 54 passes. "No data yet" and "too early to say" are meant that way. [What's in it, and what's missing](examples/README.md#the-real-log-and-its-report)*
 
 ## Start
 You need git, Node 18 or newer, [gitleaks](https://github.com/gitleaks/gitleaks), and on Windows Git for Windows (it brings bash and perl).
@@ -32,6 +32,14 @@ Last, tell your agent: *"Read AGENTS.md and docs/qa.md. Fill in the checks in sc
 
 More: [docs/setup.md](docs/setup.md).
 
+## One source for all your projects
+This repository is the one place for the process, the gate and the reviewers. The projects get them from here and keep no version of their own:
+- **Better for every project?** Change it here first, then run `install.mjs` again in each project. Never only in one project's copy.
+- **Only true for one project?** That belongs in its own `AGENTS.md`, `docs/qa.md` and `scripts/confidence/config`. Updates leave those alone, and they win over what's written here.
+- **Say in the project which commit of this repository it uses,** and read the changes before you update: these files tell an agent what to do.
+
+An update command that remembers the version doesn't exist yet. The skills work the same way, from [mobile-agent-skills](https://github.com/emirkuljanin/mobile-agent-skills).
+
 ## What a push looks like
 ```
 agent commits
@@ -39,8 +47,8 @@ agent commits
   → docs            README and docs still true?
   → checks          build, tests, lint, secrets
   → reviewers       fresh context, best with another model
-  → fix             critical and major, without asking; review the fix; 3 rounds at most
-  → you decide      minor findings and suggestions
+  → fix             without asking, small findings too; review the fix; 3 rounds at most
+  → you decide      only real choices and hard stops (or every small finding: minor_mode=ask)
   → record          refuses an incomplete run, otherwise unlocks this one commit
   → push            two layers check it
   → miss            later, if something got through after all
@@ -66,13 +74,13 @@ The most important one is **how many passes let something serious through**, tog
 | [docs/adapters.md](docs/adapters.md) | What's connected per AI tool, and what's unconfirmed |
 | [template/](template) | What gets installed: rules, playbook, reviewers, hooks, scripts |
 | [adapters/](adapters) | Settings per AI tool |
-| [examples/](examples) | Architecture rules for Kotlin and Swift, CI files, a made-up log |
+| [examples/](examples) | Architecture rules for Kotlin and Swift, CI files, a real log with its report |
 
 ## What's tested
 - The gate has a table of about 120 cases (`bash tests/gate-test.sh`), and the recording, numbers and installer have their own tests.
-- An earlier version of the gate, the reviewers and the workflow guarded a real app for 53 pushes, **with Claude Code only**. It reported about 45 serious problems before a push, and at least 7 got through, 5 of them because the agent had no real device to test on ([results](docs/results.md)).
+- An earlier version of the gate, the reviewers and the workflow guarded a real app for 54 pushes, **with Claude Code only**. It reported about 45 serious problems before a push, and at least 7 got through, 5 of them because the agent had no real device to test on ([results](docs/results.md)).
 - **Not tested:** the hooks inside Codex, Cursor, Copilot and Gemini CLI. Their formats come from documentation and reports, and the tests only send what those describe. If a hook doesn't work in one, the git hook still stops the push.
-- The `summary` command has only run on made-up data so far. The numbers in the results were counted from that project's own records.
+- The `summary` command has run on that project's records, which were converted into a log afterwards ([how](examples/README.md#the-real-log-and-its-report)). The general version hasn't recorded a project's pushes itself yet.
 
 ## Licence
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
