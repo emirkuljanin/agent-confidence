@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after, before } from "node:test";
 import { fileURLToPath } from "node:url";
-import { html, kindOf, markdown, measure, parseConfig, parseLog, problems, weekOf, wilson } from "../template/scripts/confidence/confidence.mjs";
+import { headline, html, kindOf, markdown, measure, parseConfig, parseLog, problems, weekOf, wilson } from "../template/scripts/confidence/confidence.mjs";
 import { page } from "../examples/make-report.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -142,6 +142,17 @@ test("an empty log, a broken line and odd texts are fine", () => {
   assert.match(markdown(m), /\\\| x/);
 });
 
+test("tokens saved per prompt", () => {
+  const period = (period, tokens, prompts, steps, project = "p") => ({ type: "context", at: "2026-01-01T00:00:00Z", project, period, tokens, prompts, steps });
+  const tile = (events) => headline(measure(events, { now })).find(([label]) => / per prompt$/.test(label));
+  assert.equal(tile([period("before", 400_000, 5, 50)]), undefined, "one period alone says nothing");
+  assert.deepEqual(tile([period("before", 400_000, 5, 50), period("after", 200_000, 10, 100)]).slice(0, 2), ["Tokens saved per prompt", "about 2.0 million"]);
+  assert.match(tile([period("before", 400_000, 5, 50), period("after", 200_000, 10, 100)])[2], /400k → 200k .*−50 %/);
+  assert.deepEqual(tile([period("before", 100_000, 5, 50), period("after", 150_000, 10, 100)]).slice(0, 2), ["Extra tokens per prompt", "about 500k"]);
+  // Two projects count by their size: (100k × 100 + 300k × 100) / 20 prompts.
+  assert.equal(tile([period("before", 200_000, 1, 1, "a"), period("after", 100_000, 10, 100, "a"), period("before", 400_000, 1, 1, "b"), period("after", 100_000, 10, 100, "b")])[1], "about 2.0 million");
+});
+
 test("the example report is up to date", () => {
   const { events, broken } = parseLog(readFileSync(join(repo, "examples/log.jsonl"), "utf8"));
   assert.equal(broken, 0);
@@ -150,7 +161,7 @@ test("the example report is up to date", () => {
 
 test("the example log holds nothing but numbers, models and dates", () => {
   const { events } = parseLog(readFileSync(join(repo, "examples/log.jsonl"), "utf8"));
-  const known = { run: "v type at sha base kind lines minutes author checks reviews findings claims project", ci: "v type at id attempt sha workflow ok project", block: "v type at reason sha agent project", miss: "v type at severity kind title found_by sha pass project" };
+  const known = { run: "v type at sha base kind lines minutes author checks reviews findings claims project", ci: "v type at id attempt sha workflow ok project", block: "v type at reason sha agent project", miss: "v type at severity kind title found_by sha pass project", context: "v type at period prompts steps tokens project" };
   for (const e of events) {
     for (const field of Object.keys(e)) assert.ok(known[e.type]?.split(" ").includes(field), `${e.type}.${field}`);
     assert.equal(e.project, "kmp-app");
@@ -246,9 +257,16 @@ test("from a change to a pass, a miss and the summary", () => {
   assert.match(ci(), /^1 new/);
   assert.match(ci(), /^0 new/, "the same results aren't counted twice");
 
+  const context = (period, tokens) => confidence("context", "--period", period, "--prompts", "10", "--steps", "100", "--tokens", tokens).out;
+  assert.match(context("before", "400000"), /^Recorded/);
+  assert.match(context("after", "200000"), /^Recorded/);
+  assert.match(context("later", "200000"), /--period must be/);
+  assert.match(context("after", "200k"), /--tokens must be a whole number/);
+
   const today = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
   const text = confidence("summary", "--today", today).out;
   assert.match(text, /let something serious through \| 1 of 1/);
+  assert.match(text, /Tokens saved per prompt \| about 2\.0 million/);
   assert.match(text, /agent-a \/ one/);
   assert.match(text, /CI green at the first try \| 100 % \(1 of 1\)/);
   assert.match(confidence("summary", "--html", "report.html").out, /Written/);

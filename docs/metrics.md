@@ -12,6 +12,7 @@
 | **CI green at the first try** | first attempts only; cancelled runs don't count | Do local checks match CI? | See "CI results" below |
 | **Pushed without a pass** | confirmed or warned pushes, and blocks by the gate | Is the process being followed? | Blocks aren't bad: the gate also blocks harmless commands |
 | **A typical run** | median rounds, minutes and changed lines | What does it cost? | Minutes include waiting for you |
+| **Tokens saved per prompt** | less context per step × steps per prompt since the change | What does a smaller context save? | An estimate. Most of these tokens are cheap reads from the cache, and different work also changes the number. Only shown when you recorded both periods |
 | **By model** | the same, per tool and model that wrote the change | Which model for which work? | Hard tasks go to good models, so they look worse. Compare similar work |
 | **By reviewer** | findings, and how many were real | Which reviewer to trust, or to rewrite | Few findings can also mean good code |
 
@@ -33,6 +34,14 @@ gh run list --limit 200 --json databaseId,headSha,workflowName,conclusion,attemp
 Import now and then. GitHub's list only has the last attempt of a run. If somebody started it again before you imported it, it counts in no number.
 
 A run that never got a machine can end as "failure" without a single step. It counts as red here, although it says nothing about the code.
+
+## Context before and after
+Changed how much context your agent carries, for example with an earlier summary? Record the average from your tool's session logs, once before and once after:
+```bash
+node scripts/confidence/confidence.mjs context --period before --prompts 35 --steps 924 --tokens 462000
+node scripts/confidence/confidence.mjs context --period after --prompts 157 --steps 2184 --tokens 210000
+```
+A step is one request to the model, and `tokens` is the average context of a step. Those two lines are the ones behind the [example](results.md#what-saved-tokens).
 
 ## Levels of freedom
 A way to turn numbers into permission. Only a person moves an agent up. The limits are a suggestion, not science.

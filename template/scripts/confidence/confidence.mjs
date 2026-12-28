@@ -14,6 +14,8 @@ const usage = `node scripts/confidence/confidence.mjs <command>
        [--sha <commit that brought it in>] [--found-by owner|user|ci|agent]
   ci                  read CI results on stdin:
                       gh run list --limit 200 --json databaseId,headSha,workflowName,conclusion,attempt,createdAt
+  context --period before|after --prompts <n> --steps <n> --tokens <average context per step>
+                      what a smaller context saves (docs/metrics.md in the agent-confidence repository)
   summary [log ...]   the numbers as Markdown. Several logs = several projects together
        [--html <file>] [--since YYYY-MM-DD]
   doctor              is everything in place in this clone?`;
@@ -253,6 +255,16 @@ function ci(text) {
   console.log(`${added} new CI results.`);
 }
 
+function context(o) {
+  if (!["before", "after"].includes(o.period)) throw new Error("--period must be before or after");
+  const [prompts, steps, tokens] = ["prompts", "steps", "tokens"].map((name) => {
+    if (!/^[1-9]\d*$/.test(o[name] ?? "")) throw new Error(`--${name} must be a whole number above 0`);
+    return Number(o[name]);
+  });
+  append({ type: "context", at: new Date().toISOString(), period: o.period, prompts, steps, tokens });
+  console.log("Recorded. The summary shows the difference as soon as it has both periods.");
+}
+
 // ---------- numbers
 
 /** 95 % Wilson interval: honest for small numbers, where "0 of 5" doesn't mean "never". */
@@ -278,6 +290,21 @@ export function weekOf(at) {
   const d = new Date(Date.parse(at));
   const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)));
   return monday.toISOString().slice(0, 10);
+}
+
+/** Tokens saved per prompt: less context per step × steps per prompt since the change. Null without both periods. */
+function contextSaving(events) {
+  const projects = new Map();
+  for (const e of events.filter((x) => x.type === "context")) projects.set(e.project, { ...projects.get(e.project), [e.period]: e });   // the last one counts
+  const both = [...projects.values()].filter((p) => p.before && p.after);
+  if (!both.length) return null;
+  const sum = (value) => both.reduce((n, p) => n + value(p), 0);
+  const steps = sum((p) => p.after.steps);
+  return {
+    before: sum((p) => p.before.tokens * p.after.steps) / steps,
+    after: sum((p) => p.after.tokens * p.after.steps) / steps,
+    perPrompt: sum((p) => (p.before.tokens - p.after.tokens) * p.after.steps) / sum((p) => p.after.prompts),
+  };
 }
 
 export function measure(events, { now = Date.now(), settleDays = 14, since } = {}) {
@@ -349,6 +376,7 @@ export function measure(events, { now = Date.now(), settleDays = 14, since } = {
     unlinked: count(misses, (m) => serious(m) && !m.pass),
     overrides: count(inTime, (e) => e.type === "override"),
     blocks: count(inTime, (e) => e.type === "block"),
+    context: contextSaving(events),   // compares two periods, so --since doesn't cut it
     misses: misses.map(({ at, project, severity, kind, title, found_by, pass }) => ({ at, project, severity, kind, title, found_by, pass })),
     settleDays,
   };
@@ -357,6 +385,13 @@ export function measure(events, { now = Date.now(), settleDays = 14, since } = {
 const pct = (part, whole) => (whole ? `${Math.round((100 * part) / whole)} %` : "–");
 const ratio = (part, whole) => (whole ? `${pct(part, whole)} (${part} of ${whole})` : "no data yet");
 const upTo = (range) => (range ? `could be up to ${Math.round(100 * range.high)} %` : "too early to say");
+
+const short = (n) => (Math.abs(n) >= 999_500 ? `${(n / 1e6).toFixed(1)} million` : `${Math.round(n / 1000)}k`);
+const contextRow = ({ before, after, perPrompt }) => [
+  perPrompt < 0 ? "Extra tokens per prompt" : "Tokens saved per prompt",
+  `about ${short(Math.abs(perPrompt))}`,
+  `estimate: ${short(before)} → ${short(after)} context per step (${after > before ? "+" : "−"}${Math.abs(Math.round(100 * (after - before) / before))} %). Mostly cheap cache reads`,
+];
 
 /** [label, value, what it means] in the order of importance. */
 export function headline(m) {
@@ -370,6 +405,7 @@ export function headline(m) {
     ["CI green at the first try", ratio(m.ci.ok, m.ci.runs), "after the push"],
     ["Pushed without a pass", String(m.overrides), `and ${m.blocks} times the gate said no`],
     ["A typical run", a.runs ? `${a.rounds} ${a.rounds === 1 ? "round" : "rounds"}, ${a.minutes} min` : "–", `median, for ${a.lines ?? 0} changed lines, waiting included`],
+    ...(m.context ? [contextRow(m.context)] : []),
   ];
 }
 
@@ -519,7 +555,7 @@ function options(argv) {
   for (let i = 0; i < argv.length; i++) {
     const [, name, inline] = argv[i].match(/^--([a-z-]+)(?:=(.*))?$/s) ?? [];
     if (!name) { out._.push(argv[i]); continue; }
-    if (!["severity", "kind", "title", "sha", "found-by", "html", "since", "today"].includes(name)) throw new Error(`Unknown option --${name}`);
+    if (!["severity", "kind", "title", "sha", "found-by", "html", "since", "today", "period", "prompts", "steps", "tokens"].includes(name)) throw new Error(`Unknown option --${name}`);
     out[name] = inline ?? argv[++i];
     if (out[name] === undefined) throw new Error(`--${name} needs a value`);
   }
@@ -534,6 +570,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     else if (command === "record") record(o._[0]);
     else if (command === "miss") miss(o);
     else if (command === "ci") ci(readFileSync(0, "utf8"));
+    else if (command === "context") context(o);
     else if (command === "summary") summary(o);
     else if (command === "doctor") doctor();
     else {

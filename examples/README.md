@@ -26,5 +26,6 @@ From the project in [docs/results.md](../docs/results.md): 54 passes between 19 
 - **By model:** Opus 5.5 wrote only the first four passes, three of them with more than 2,000 changed lines. That's no fair comparison with 5.6.
 - **By reviewer:** a serious problem that both reported counts only for the QA reviewer, so the other one looks weaker than it was. "Real" means that nobody dropped the finding. Not every one was proven.
 - **Minutes** run from the first reviewer's answer to the pass. The writing isn't in them.
+- **Tokens saved** comes from the session logs of 18 to 28 December, rounded to thousands, and is an estimate. It's the effect of a smaller context, **not of the reviews: those cost tokens** ([both sides](../docs/results.md#what-did-it-cost)).
 - **CI** counts first attempts only. Ten iOS runs got a Mac at a later attempt. They were green too, but aren't in the number.
 - **"The gate said no"** also contains harmless commands that only looked like a way around it.

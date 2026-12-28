@@ -164,3 +164,5 @@
 {"v":1,"type":"miss","at":"2026-12-25T12:00:00.000Z","severity":"major","kind":"bug","title":"Background work never ran on a real iPhone","found_by":"owner","sha":"000000000000000000000000000000000000003b","pass":"0000000000000000000000000000000000000026","project":"kmp-app"}
 {"v":1,"type":"miss","at":"2026-12-25T12:00:00.000Z","severity":"major","kind":"bug","title":"A total was too high, because a signal of the real device wasn't used","found_by":"owner","sha":"000000000000000000000000000000000000003d","pass":"0000000000000000000000000000000000000021","project":"kmp-app"}
 {"v":1,"type":"miss","at":"2026-12-25T12:00:00.000Z","severity":"major","kind":"bug","title":"Real readings were counted that shouldn't count","found_by":"owner","sha":"000000000000000000000000000000000000003e","pass":"000000000000000000000000000000000000000f","project":"kmp-app"}
+{"v":1,"type":"context","at":"2026-12-28T12:00:00.000Z","period":"before","prompts":35,"steps":924,"tokens":462000,"project":"kmp-app"}
+{"v":1,"type":"context","at":"2026-12-28T12:00:00.000Z","period":"after","prompts":157,"steps":2184,"tokens":210000,"project":"kmp-app"}
