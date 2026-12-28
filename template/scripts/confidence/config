@@ -1,0 +1,32 @@
+# Settings of the push gate and the metrics. One "name=value" per line. Read by gate.sh, .githooks and confidence.mjs.
+
+# The branch that a change is compared with.
+base=origin/main
+
+# What happens with minor findings and suggestions: ask (the owner decides before the push) or issues (they become issues).
+minor_mode=ask
+
+# Rounds of review and fixes before the agent has to stop and report.
+max_rounds=3
+
+# Who must review, by the kind of change. Names of the files in .agents/reviewers/.
+reviewers_code=qa-reviewer,code-analyzer
+reviewers_docs=qa-reviewer
+
+# A push without a pass, when no AI tool is recognised:
+#   block = ask in the terminal, and refuse where nobody can answer (an IDE, an agent we don't know)
+#   warn  = let it through with a warning. Choose this only if every agent you use is in agent_env
+undetected_push=block
+
+# Variables that AI tools set in the shells they run. Best effort: tools change them.
+agent_env=CLAUDECODE CURSOR_AGENT GEMINI_CLI CODEX_SANDBOX CODEX_CI CODEX_THREAD_ID AI_AGENT
+
+# Files that are never committed, by name (extended regular expression, upper and lower case are the same).
+blocked_files=\.(db|db-wal|db-shm|sqlite3?|realm|keystore|jks|p12|pfx|mobileprovision|pem|key|hprof|pcapng?)$|(^|/)\.env(\.|$)|(^|/)local\.properties$
+
+# Checks that a run must list as passed. Use your own names, and say in AGENTS.md which command each one is.
+checks_code=build,tests,lint,gitleaks
+checks_docs=gitleaks
+
+# A pass younger than this many days is too fresh to count as "nothing got through".
+settle_days=14

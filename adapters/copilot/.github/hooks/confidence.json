@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash|powershell",
+        "bash": "bash \"$(git rev-parse --show-toplevel)/scripts/confidence/gate.sh\" hook",
+        "powershell": "bash \"$(git rev-parse --show-toplevel)/scripts/confidence/gate.sh\" hook",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

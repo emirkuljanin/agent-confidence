@@ -1,0 +1,40 @@
+#!/bin/sh
+# Second layer of the push gate (docs/qa.md). It checks the commits that are really pushed, so it works for
+# every AI tool, and doesn't care how the command was written.
+#   - an AI tool we recognise: blocked unless the pushed commit has a pass
+#   - anyone else: asked in the terminal, or blocked where nobody can answer (undetected_push in the config)
+top="$(git rev-parse --show-toplevel)" || exit 1
+tools="$top/scripts/confidence"
+passes="$(git rev-parse --path-format=absolute --git-common-dir)/confidence/passes" || exit 1
+setting() { sed -n "s/^$1=//p" "$tools/config" 2>/dev/null | tr -d '\r' | head -1; }
+log() { bash "$tools/gate.sh" log-block "$1" "$2" "$3" "$4" </dev/null || true; }
+
+agent=""
+for name in $(setting agent_env); do
+  if [ -n "$(printenv "$name")" ]; then agent="$name"; break; fi
+done
+
+status=0
+while read -r local_ref local_sha remote_ref remote_sha || [ -n "$local_ref" ]; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac   # only zeros: a deleted branch
+  commit="$(git rev-parse -q --verify "$local_sha^{commit}")" || commit="$local_sha"   # a tag points at a commit
+  [ -f "$passes/$commit" ] && continue
+  short="$(printf %.7s "$commit")"
+  if [ -n "$agent" ]; then
+    echo "Push gate: refused. $short ($local_ref) has no pass." >&2
+    echo "           Follow the pre-push-qa skill (.agents/skills/pre-push-qa/SKILL.md), then record the pass." >&2
+    log block no-pass "$commit" "$agent"
+    status=1
+  elif [ "$(setting undetected_push)" = warn ]; then
+    echo "warning: $short ($local_ref) has no pass." >&2
+    log override warned "$commit" none
+  elif answer="$( (exec 2>/dev/null; printf 'Push gate: %s has no pass. Push it anyway? Type yes: ' "$short" >/dev/tty && read -r reply </dev/tty && printf %s "$reply") )" && [ "$answer" = yes ]; then
+    log override confirmed "$commit" none
+  else
+    echo "Push gate: refused. $short ($local_ref) has no pass, and nobody confirmed the push." >&2
+    echo "           You're the owner? Push from a terminal and answer yes, or set undetected_push=warn in scripts/confidence/config." >&2
+    log block no-answer "$commit" unknown
+    status=1
+  fi
+done
+exit $status

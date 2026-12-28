@@ -1,0 +1,30 @@
+# Architecture rules for SwiftLint: copy to .swiftlint.yml and change the folders to yours. Not tried in a project yet.
+# Swift packages are the stronger rule: what isn't in "dependencies" can't be imported.
+# These rules are for what packages can't express.
+opt_in_rules:
+  - force_unwrapping
+
+custom_rules:
+  domain_without_frameworks:
+    name: "Domain without frameworks"
+    regex: 'import\s+(SwiftUI|UIKit|SwiftData|CoreData|CoreBluetooth)\b'
+    included: '.*/Domain/.*\.swift'
+    message: "The domain knows no UI, storage or device framework (ios-architecture skill, Layers)."
+    severity: error
+  no_print:
+    name: "No print"
+    regex: '\b(print|debugPrint|NSLog)\('
+    excluded: '.*Tests/.*'
+    message: "Use our logger: it redacts (secrets-and-privacy skill)."
+    severity: error
+  secrets_not_in_defaults:
+    name: "No secrets in UserDefaults"
+    regex: '(UserDefaults|@AppStorage|@SceneStorage).*(?i:token|secret|password|apikey)'
+    message: "Secrets live in the Keychain (ios-secure-storage skill)."
+    severity: error
+  colour_in_screen:
+    name: "Colours come from the design system"
+    regex: 'Color\((red|hue|white):'
+    excluded: '.*/DesignSystem/.*'
+    message: "No colour written in a screen (swiftui skill, Theme)."
+    severity: error

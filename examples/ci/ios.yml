@@ -1,0 +1,46 @@
+# Template. Copy to .github/workflows/ios.yml, and change MyApp and com.example.app.
+name: ios
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # don't give away a Mac you already have
+permissions:
+  contents: read
+jobs:
+  test-and-launch: # one job, because Macs are scarce
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      BUNDLE: com.example.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the newest iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | {v: (.key | [scan("[0-9]+") | tonumber]), d: (.value[] | select(.name | startswith("iPhone")))}] | sort_by(.v) | last | .d.udid')
+          [ "$UDID" != null ] || { echo "no iPhone simulator on this runner"; exit 1; }
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Test
+        run: xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination "id=$UDID" -derivedDataPath build
+      - name: Launch, picture, still alive?
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/MyApp.app
+          mkdir -p shots
+          for look in light dark; do
+            xcrun simctl ui "$UDID" appearance "$look"
+            xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE"
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "shots/$look.png"
+            xcrun simctl spawn "$UDID" launchctl list | grep -q "$BUNDLE" || { echo "The app isn't running any more"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 14
