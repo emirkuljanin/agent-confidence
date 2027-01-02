@@ -38,4 +38,11 @@ Exactly this shape:
 critical: <n> · major: <n> · minor: <n> · suggestion: <n>
 VERDICT: PASS (no critical or major) | FAIL
 ```
+On a re-review, the prompt also has the earlier findings and what was done about each one. Then put this block before the new findings, with the old ids:
+```
+### Earlier findings
+- <id>: solved | not solved | dropped or deferred (agree | disagree), <evidence>
+```
+An earlier finding that isn't solved counts in the summary and the verdict, with the severity the author gave it after checking. One that was dropped or deferred for a reason you agree with doesn't count. None of them gets a new id.
+
 For a bug, name the input or the order of events that breaks it. If you can't, it's at most a suggestion. No talk about style that a formatter handles.
