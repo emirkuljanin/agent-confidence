@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Records QA runs and turns them into numbers (docs/qa.md). Needs Node 18 or newer and git, nothing else.
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -562,7 +562,8 @@ function options(argv) {
   return out;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Real paths, so that it also runs when it is started through a link.
+if (existsSync(process.argv[1] ?? "") && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try {
     const [command, ...rest] = process.argv.slice(2);
     const o = options(rest);

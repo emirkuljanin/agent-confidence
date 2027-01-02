@@ -1,7 +1,7 @@
 // node --test tests/*.test.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after, before } from "node:test";
@@ -285,6 +285,21 @@ test("from a change to a pass, a miss and the summary", () => {
   assert.match(text, /CI green at the first try \| 100 % \(1 of 1\)/);
   assert.match(confidence("summary", "--html", "report.html").out, /Written/);
   assert.match(confidence("summary", "missing.jsonl").out, /No such log/);
+});
+
+test("the scripts also run through a link", () => {
+  const temp = mkdtempSync(join(tmpdir(), "confidence-link-"));
+  try {
+    symlinkSync(repo, join(temp, "link"), "junction");
+    for (const script of ["lib/project.mjs", "template/scripts/confidence/confidence.mjs"]) {
+      const run = (root) => { const r = spawnSync(process.execPath, [join(root, script), "no-such-command"], { encoding: "utf8" }); return [r.status, r.stdout + r.stderr]; };
+      const [status, out] = run(join(temp, "link"));
+      assert.notEqual(status, 0, `${script}: ${out}`);
+      assert.deepEqual([status, out], run(repo));
+    }
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 });
 
 test("doctor says what is missing", () => {
