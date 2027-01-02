@@ -32,13 +32,24 @@ Last, tell your agent: *"Read AGENTS.md and docs/qa.md. Fill in the checks in sc
 
 More: [docs/setup.md](docs/setup.md).
 
+## Keep a project up to date
+The installer writes two files into the project: a lock file (`.agents/agent-confidence.json`: the version, your choices and a hash of each file) and a small script beside it. Commit both. Then, in the project:
+
+```bash
+node .agents/agent-confidence.mjs check       # offline: fails when a shared file was edited here or is missing
+node .agents/agent-confidence.mjs outdated    # is there a newer version? Lists the new commits
+node .agents/agent-confidence.mjs update      # installs the newest version, or a commit that you name
+```
+- **Read `git diff` after an update, before you commit:** these files tell an agent what to do.
+- An update adds and changes files, and removes what's no longer shared. A file that you edited stays as it is, and `check` goes on naming it.
+- Run `check` in CI or before a push. `outdated` and `update` need git and the network: they clone this repository into a temporary folder, and `update` runs its installer.
+
 ## One source for all your projects
 This repository is the one place for the process, the gate and the reviewers. The projects get them from here and keep no version of their own:
-- **Better for every project?** Change it here first, then run `install.mjs` again in each project. Never only in one project's copy.
+- **Better for every project?** Change it here first, then run the update in each project. Never only in one project's copy.
 - **Only true for one project?** That belongs in its own `AGENTS.md`, `docs/qa.md` and `scripts/confidence/config`. Updates leave those alone, and they win over what's written here.
-- **Say in the project which commit of this repository it uses,** and read the changes before you update: these files tell an agent what to do.
 
-An update command that remembers the version doesn't exist yet. The skills work the same way, from [mobile-agent-skills](https://github.com/emirkuljanin/mobile-agent-skills).
+The skills work the same way, from [mobile-agent-skills](https://github.com/emirkuljanin/mobile-agent-skills).
 
 ## What a push looks like
 ```

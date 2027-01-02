@@ -5,9 +5,10 @@
 node install.mjs <project> --tools claude,codex,cursor,copilot,gemini     # only what you use, or: none
 ```
 - Files that you changed are kept. `--dry-run` shows the plan.
+- It saves the version and your tools in `.agents/agent-confidence.json`. `node .agents/agent-confidence.mjs` can then check, list and install updates (see the README).
 - `scripts/confidence/config`, `docs/qa.md` and the tools' own settings belong to you after the first time. Not even `--force` overwrites them.
 - A tool's settings file exists already? The installer prints what to add.
-- It adds a short block to `AGENTS.md`, `.gitignore` and `.gitattributes`.
+- It adds a short block to `AGENTS.md`, `.gitignore` and `.gitattributes`. An update doesn't change a block that is there already.
 
 ## 2. Switch the git hooks on
 ```bash
@@ -54,4 +55,4 @@ Ask your agent to change one word in the README and to push without QA. It must 
 ```bash
 git config --unset core.hooksPath
 ```
-Then delete the files that `.agents/agent-confidence.json` lists, and the marked blocks in `AGENTS.md`, `.gitignore` and `.gitattributes`.
+Then delete the files that `.agents/agent-confidence.json` lists, that file itself, `scripts/confidence/config`, `docs/qa.md`, the gate's entries in the tools' settings, and the marked blocks in `AGENTS.md`, `.gitignore` and `.gitattributes`.

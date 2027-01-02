@@ -3,11 +3,14 @@
 import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { copyAll, filesIn, list, options, report } from "./lib/copy.mjs";
+import { copyAll, filesIn, list, merge, options, readLock, report } from "./lib/copy.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const source = "agent-confidence";
 const tools = ["claude", "codex", "cursor", "copilot", "gemini"];
 const usage = `node install.mjs <project folder> --tools ${tools.join(",")}   (only the ones you use, or "none")
+
+The tools are saved in .agents/agent-confidence.json. Later runs add to them, or repeat them when you give none.
 
   --dry-run   show what would happen
   --force     overwrite files that you changed in the project (never the config, docs/qa.md or a tool's settings)`;
@@ -25,15 +28,17 @@ const blocks = [
 
 function main() {
   const o = options(process.argv.slice(2), { values: ["tools"], flags: ["dry-run", "force", "help"] });
-  if (o.help || o._.length !== 1 || !o.tools) {
+  const project = resolve(o._[0] ?? ".");
+  const saved = readLock(project, source)?.choices;
+  if (o.help || o._.length !== 1 || (!o.tools && !saved)) {
     console.log(usage);
     process.exitCode = o.help ? 0 : 1;
     return;
   }
-  const project = resolve(o._[0]);
   if (!existsSync(project) || !statSync(project).isDirectory()) throw new Error(`Not a folder: ${project}`);
   if (!existsSync(join(project, ".git"))) throw new Error(`Not the top folder of a git repository: ${project}`);
-  const chosen = o.tools === "none" ? [] : list(o.tools);
+  const choices = merge(saved, { tools: o.tools === "none" ? [] : list(o.tools) });
+  const chosen = choices.tools;
   for (const t of chosen) if (!tools.includes(t)) throw new Error(`Unknown tool: ${t} (use ${tools.join(", ")})`);
 
   const plan = filesIn(join(here, "template")).filter((f) => f !== "AGENTS.block.md")
@@ -46,7 +51,7 @@ function main() {
     for (const f of filesIn(join(here, "adapters", t))) plan.push({ from: join(here, "adapters", t, f), to: f, once: isSettings(f) });
   }
   const result = copyAll({
-    project, plan, manifest: ".agents/agent-confidence.json", source: "agent-confidence", force: o.force, dryRun: o["dry-run"],
+    project, root: here, plan, source, choices, force: o.force, dryRun: o["dry-run"],
   });
   report(result, o["dry-run"]);
 

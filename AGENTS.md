@@ -6,7 +6,7 @@ A QA process, a push gate and metrics for projects where AI agents write code. `
 - `gate.sh` fails closed: every error blocks. A new way to get past it gets a row in `tests/gate-test.sh` first, and then a fix. Known limits belong in the docs in general words, without a recipe.
 - The scripts need only bash, perl, git and Node. No packages.
 - `confidence.mjs` never puts code, paths or commands into the log.
-- `lib/copy.mjs` is the same file as in mobile-agent-skills. Change both.
+- `lib/copy.mjs` and `lib/project.mjs` are the same files as in mobile-agent-skills. Change both. `project.mjs` gets copied into the projects, so it may import nothing but Node's own modules.
 - Say honestly what's tested and what's only from documentation (README, `docs/adapters.md`).
 - Changed the report? Run `node examples/make-report.mjs`, look at the page in light and dark, and replace `examples/report.jpg`.
 - Checks: `node --test tests/*.test.mjs` and `bash tests/gate-test.sh`

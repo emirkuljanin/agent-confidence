@@ -194,6 +194,7 @@ test("install, twice, and next to files that exist", () => {
   writeFileSync(join(project, "AGENTS.md"), "# My app");
   mkdirSync(join(project, ".claude"));
   writeFileSync(join(project, ".claude/settings.json"), '{"model": "mine"}');
+  assert.equal(install().status, 1, "the first time it needs to know the tools");
   assert.match(install("--tools", "claude", "--dry-run").out, /Would add/);
   assert.ok(!existsSync(join(project, "scripts")));
 
@@ -211,7 +212,20 @@ test("install, twice, and next to files that exist", () => {
   assert.equal(readFileSync(join(project, "AGENTS.md"), "utf8").split("<!-- agent-confidence -->").length, 2, "one block only");
   assert.doesNotMatch(again.out, /Added \(/);
   assert.match(install("--tools", "claud").out, /Unknown tool: claud/);
-  assert.equal(install().status, 1);
+
+  // The lock file: what belongs to the project isn't in it, and an edited shared file is noticed.
+  const lock = () => JSON.parse(readFileSync(join(project, ".agents/agent-confidence.json"), "utf8"));
+  const check = () => sh(process.execPath, [".agents/agent-confidence.mjs", "check"]);
+  assert.deepEqual(lock().choices.tools, ["claude", "codex", "copilot", "cursor", "gemini"], "a later run adds to the tools");
+  for (const mine of ["scripts/confidence/config", "docs/qa.md", ".claude/settings.json"]) assert.ok(!(mine in lock().files), mine);
+  assert.match(check().out, /files as installed/);
+  const gate = join(project, "scripts/confidence/gate.sh");
+  const original = readFileSync(gate);
+  appendFileSync(gate, "# changed\n");
+  assert.match(check().out, /edited {3}scripts\/confidence\/gate\.sh/);
+  writeFileSync(gate, original);
+  assert.equal(install().status, 0, "without options it repeats the saved choices");
+  assert.equal(check().status, 0);
 });
 
 test("from a change to a pass, a miss and the summary", () => {
