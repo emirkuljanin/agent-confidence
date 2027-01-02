@@ -42,6 +42,19 @@ The process doesn't save tokens. It spends them on finding problems earlier.
 - **About 2.8 million tokens per push** for both reviewers and all their rounds. About three quarters of that is the same text read again from the cache, which costs much less than new text.
 - **14 % of all tokens** in the project, and **a third of all the text the models wrote**.
 
+## What makes a review expensive?
+Counted on 2 January 2027, over all 318 review runs of that project since 19 December. It had often sent the next review to the **same** two reviewers instead of starting new ones. Their context held about 155,000 tokens of older reviews by then, and their cache had expired in 172 of 212 cases, so all of it was paid for again. That was 57 % of everything the reviewers wrote to the cache.
+
+| Changed lines | Runs (new / resumed) | Cost, new reviewer | Cost, resumed reviewer | Serious findings per run (new / resumed) | Small findings per run (new / resumed) |
+|---|---|---|---|---|---|
+| 60 to 250 | 15 / 62 | 170,000 | 271,000 | 0.00 / 0.19 | 2.5 / 0.8 |
+| 250 to 800 | 12 / 35 | 266,000 | 377,000 | 0.25 / 0.14 | 2.8 / 2.1 |
+| over 800 | 18 / 19 | 305,000 | 488,000 | 0.17 / 0.16 | 4.3 / 3.8 |
+
+The cost is in tokens at the price of new input: writing to the cache counts 1.25, reading from it 0.1, output 5. The table leaves out runs whose range or size couldn't be worked out, and the 59 under 60 lines, which were all resumed.
+
+**Estimate: 20 to 30 % less for the reviews** when every review and every round starts new reviewers. The playbook says so since that day. Whether they find as much isn't proven: the groups are small, the changes were different, and in the smallest group only resumed reviewers found something serious.
+
 ## What saved tokens?
 An agent sends its whole context again with **every step**, and one prompt takes many steps. So the size of the context matters more than the length of an answer.
 

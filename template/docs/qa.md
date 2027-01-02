@@ -5,7 +5,7 @@ Every push from an AI agent goes through the same steps first. The playbook is t
 1. The docs still match the change.
 2. The automated checks pass.
 3. Reviewers with **fresh context** look at the change.
-4. Findings get fixed, and the fix is reviewed again.
+4. Findings get fixed, and new reviewers look at the fix, with the earlier findings in their prompt.
 5. What isn't fixed is dropped with a reason, put off, or decided by the owner.
 6. The run is recorded. That unlocks the push, and feeds the metrics.
 

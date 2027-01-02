@@ -15,6 +15,7 @@ An agent sounds equally sure when it's right and when it's wrong. So confidence 
 - **Critical and major get fixed without asking.** Being asked about obvious things teaches people to click "yes".
 - **Small things get decided in one table,** not one by one.
 - **Look at the fix again, but only at the fix.** Three rounds at most: after that, the plan is probably wrong, not the line.
+- **A new reviewer each time.** An old one drags its earlier reviews along, and that costs more than reading the change again ([measured](results.md#what-makes-a-review-expensive)).
 - **When unsure, the tool stops.** A gate that lets things through on an error isn't one.
 - **Hard stops are few and written down.** Deleting data, money, publishing, weakening a rule, new tools. Everything else the agent decides, and lists under "Decisions I made".
 - **Write down where the work stands.** A session can end or get summarised at any time. A short checkpoint that's overwritten each time survives that.

@@ -36,11 +36,13 @@ Give each one exactly this:
 
 Don't tell them what you think of the change, or where you're unsure. That steers them.
 
+**Start new reviewers for every change, and for every round.** Don't wake up an earlier one: it carries all its old reviews along, and pays for them again once its cache has expired (after about 5 minutes for a subagent in Claude Code). The one exception is a question to a reviewer that answered less than 5 minutes ago.
+
 ## 5. Judge and fix
 1. Merge duplicates, keeping the higher severity.
 2. **Check every critical and major finding yourself in the code.** Drop a false one with the reason. Don't fix something only because a reviewer said so.
 3. Fix all critical and major findings without asking. Add a test that fails without the fix.
-4. Commit as `Fix QA findings: <summary>`, run the checks again, and have the reviewers look at `<old head>..<new head>`.
+4. Commit as `Fix QA findings: <summary>`, run the checks again, and have **new** reviewers look at `<old head>..<new head>`. They don't know the earlier round, so add to the prompt: the findings of both reviewers word for word, what you did about each one, and the question whether each is solved and whether the fix broke something else.
 
 Still not clean after `max_rounds`? Stop, and tell the owner what's left and why.
 
