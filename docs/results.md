@@ -47,13 +47,13 @@ Counted on 2 January 2027, over all 318 review runs of that project since 19 Dec
 
 | Changed lines | Runs (new / resumed) | Cost, new reviewer | Cost, resumed reviewer | Serious findings per run (new / resumed) | Small findings per run (new / resumed) |
 |---|---|---|---|---|---|
-| 60 to 250 | 15 / 62 | 170,000 | 271,000 | 0.00 / 0.19 | 2.5 / 0.8 |
-| 250 to 800 | 12 / 35 | 266,000 | 377,000 | 0.25 / 0.14 | 2.8 / 2.1 |
-| over 800 | 18 / 19 | 305,000 | 488,000 | 0.17 / 0.16 | 4.3 / 3.8 |
+| 60 to 250 | 15 / 62 | 158,000 | 255,000 | 0.00 / 0.19 | 2.5 / 0.8 |
+| 250 to 800 | 12 / 35 | 242,000 | 349,000 | 0.25 / 0.14 | 2.8 / 2.1 |
+| over 800 | 18 / 19 | 278,000 | 451,000 | 0.17 / 0.16 | 4.3 / 3.8 |
 
-The cost is in tokens at the price of new input: writing to the cache counts 1.25, reading from it 0.1, output 5. The table leaves out runs whose range or size couldn't be worked out, and the 59 under 60 lines, which were all resumed.
+The cost is in tokens at the price of new input: writing to the cache counts 1.25, reading from it 0.05, output 5, as in the price list of Claude Opus 5.6. The table leaves out runs whose range or size couldn't be worked out, and the 59 under 60 lines, which were all resumed.
 
-**Estimate: 20 to 30 % less for the reviews** when every review and every round starts new reviewers. The playbook says so since that day. Whether they find as much isn't proven: the groups are small, the changes were different, and in the smallest group only resumed reviewers found something serious.
+**Estimate: about 20 % less for the reviews** (15 to 30 %, depending on how much a new reviewer has to read again) when every review and every round starts new reviewers. The playbook says so since that day. Whether they find as much isn't proven: the groups are small, the changes were different, and in the smallest group only resumed reviewers found something serious.
 
 ## What saved tokens?
 An agent sends its whole context again with **every step**, and one prompt takes many steps. So the size of the context matters more than the length of an answer.
